@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>销服交接AI Agent - 诊断页面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .test-result {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .pending {
+            background-color: #fff3cd;
+            border: 1px solid #ffeeba;
+            color: #856404;
+        }
+        h1 {
+            color: #333;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>销服交接AI Agent - 诊断页面</h1>
+
+    <div class="test-section">
+        <h2>端口配置检查</h2>
+        <div id="portCheck" class="test-result pending">检查中...</div>
+    </div>
+
+    <div class="test-section">
+        <h2>服务器连接测试</h2>
+        <div id="serverTest" class="test-result pending">检查中...</div>
+    </div>
+
+    <div class="test-section">
+        <h2>文件上传测试</h2>
+        <input type="file" id="testFile" accept=".pptx,.docx,.pdf,.txt">
+        <button onclick="runFileTest()">测试上传</button>
+        <div id="fileTest" class="test-result pending">等待测试...</div>
+    </div>
+
+    <script>
+        // 检查所有fetch请求的端口配置
+        function checkPorts() {
+            const portCheck = document.getElementById('portCheck');
+            const ports = [
+                { url: 'http://localhost:8888/upload', name: '文件上传' },
+                { url: 'http://localhost:8888/process_transcript', name: '处理转录' },
+                { url: 'http://localhost:8888/generate', name: '生成表格' }
+            ];
+
+            let allCorrect = true;
+            let result = '<h3>端口配置检查结果：</h3><ul>';
+
+            ports.forEach(p => {
+                result += `<li>${p.name}: ${p.url} `;
+                if (p.url.includes('8888')) {
+                    result += '<span style="color: green;">✓ 正确</span>';
+                } else {
+                    result += '<span style="color: red;">✗ 错误（应该是8888）</span>';
+                    allCorrect = false;
+                }
+                result += '</li>';
+            });
+
+            result += '</ul>';
+            result += allCorrect ?
+                '<p style="color: green;">所有端口配置正确！</p>' :
+                '<p style="color: red;">存在端口配置错误，请刷新页面或清除缓存！</p>';
+
+            portCheck.innerHTML = result;
+            portCheck.className = allCorrect ? 'test-result success' : 'test-result error';
+        }
+
+        // 测试服务器连接
+        async function testServer() {
+            const serverTest = document.getElementById('serverTest');
+            serverTest.innerHTML = '正在测试...';
+            serverTest.className = 'test-result pending';
+
+            try {
+                const response = await fetch('http://localhost:8888/', {
+                    method: 'GET',
+                    mode: 'cors'
+                });
+
+                if (response.ok) {
+                    const contentType = response.headers.get('Content-Type');
+                    if (contentType && contentType.includes('text/html')) {
+                        serverTest.innerHTML = `
+                            <h3>服务器连接测试结果：</h3>
+                            <p>✓ 服务器正常运行</p>
+                            <p>状态码: ${response.status}</p>
+                            <p>Content-Type: ${contentType}</p>
+                        `;
+                        serverTest.className = 'test-result success';
+                    } else {
+                        serverTest.innerHTML = `
+                            <h3>服务器连接测试结果：</h3>
+                            <p>⚠ 服务器响应异常</p>
+                            <p>状态码: ${response.status}</p>
+                            <p>Content-Type: ${contentType}</p>
+                        `;
+                        serverTest.className = 'test-result error';
+                    }
+                } else {
+                    serverTest.innerHTML = `
+                        <h3>服务器连接测试结果：</h3>
+                        <p>✗ 服务器响应错误</p>
+                        <p>状态码: ${response.status}</p>
+                    `;
+                    serverTest.className = 'test-result error';
+                }
+            } catch (error) {
+                serverTest.innerHTML = `
+                    <h3>服务器连接测试结果：</h3>
+                    <p>✗ 无法连接到服务器</p>
+                    <p>错误信息: ${error.message}</p>
+                    <p>请确保服务器正在运行（python app.py）</p>
+                `;
+                serverTest.className = 'test-result error';
+            }
+        }
+
+        // 测试文件上传
+        async function runFileTest() {
+            const fileTest = document.getElementById('fileTest');
+            const fileInput = document.getElementById('testFile');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                fileTest.innerHTML = '请先选择文件！';
+                fileTest.className = 'test-result error';
+                return;
+            }
+
+            fileTest.innerHTML = '正在上传文件...';
+            fileTest.className = 'test-result pending';
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch('http://localhost:8888/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const contentType = response.headers.get('Content-Type');
+                const text = await response.text();
+
+                if (contentType && contentType.includes('application/json')) {
+                    const data = JSON.parse(text);
+                    fileTest.innerHTML = `
+                        <h3>文件上传测试结果：</h3>
+                        <p>✓ 文件上传成功！</p>
+                        <p>状态码: ${response.status}</p>
+                        <p>is_speech: ${data.is_speech}</p>
+                        <p>提取的信息: ${JSON.stringify(data.info || {}, null, 2)}</p>
+                    `;
+                    fileTest.className = 'test-result success';
+                } else {
+                    fileTest.innerHTML = `
+                        <h3>文件上传测试结果：</h3>
+                        <p>✗ 服务器返回了非JSON响应</p>
+                        <p>状态码: ${response.status}</p>
+                        <p>Content-Type: ${contentType}</p>
+                        <p>响应内容: ${text.substring(0, 200)}...</p>
+                    `;
+                    fileTest.className = 'test-result error';
+                }
+            } catch (error) {
+                fileTest.innerHTML = `
+                    <h3>文件上传测试结果：</h3>
+                    <p>✗ 文件上传失败</p>
+                    <p>错误信息: ${error.message}</p>
+                `;
+                fileTest.className = 'test-result error';
+            }
+        }
+
+        // 页面加载时自动运行诊断
+        window.onload = function() {
+            checkPorts();
+            testServer();
+        };
+    </script>
+</body>
+</html>

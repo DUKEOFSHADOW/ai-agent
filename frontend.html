@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>销服交接AI Agent</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f5f5f5;
+        margin: 0;
+        padding: 0;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 30px auto;
+        background-color: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      }
+      h1 {
+        text-align: center;
+        color: #333;
+      }
+      h2 {
+        color: #4caf50;
+        margin-top: 30px;
+        border-bottom: 2px solid #4caf50;
+        padding-bottom: 10px;
+      }
+      h3 {
+        color: #333;
+        margin-top: 20px;
+        font-size: 16px;
+      }
+      .form-group {
+        margin-bottom: 20px;
+      }
+      label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #555;
+      }
+      input[type="file"] {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+      }
+      input[type="text"],
+      textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+      }
+      textarea {
+        min-height: 80px;
+        resize: vertical;
+      }
+      button {
+        background-color: #4caf50;
+        color: white;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+        margin-right: 10px;
+      }
+      button:hover {
+        background-color: #45a049;
+      }
+      button.secondary {
+        background-color: #f1f1f1;
+        color: #333;
+      }
+      button.secondary:hover {
+        background-color: #ddd;
+      }
+      .info {
+        background-color: #e7f3ff;
+        padding: 15px;
+        border-radius: 5px;
+        margin-top: 20px;
+      }
+      .result {
+        margin-top: 30px;
+        padding: 20px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        background-color: #f9f9f9;
+      }
+      .download-link {
+        display: inline-block;
+        background-color: #4caf50;
+        color: white;
+        padding: 12px 20px;
+        text-decoration: none;
+        border-radius: 5px;
+        font-size: 16px;
+        margin-top: 20px;
+      }
+      .download-link:hover {
+        background-color: #45a049;
+      }
+      .loading {
+        display: none;
+        text-align: center;
+        margin: 20px 0;
+      }
+      .loading::after {
+        content: "";
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 2px solid #f3f3f3;
+        border-top: 2px solid #4caf50;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-left: 10px;
+      }
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+      .section {
+        margin-bottom: 40px;
+        padding: 20px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        background-color: #f9f9f9;
+      }
+      .speech-transcript {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        min-height: 150px;
+        font-family: Arial, sans-serif;
+      }
+      .missing-info {
+        background-color: #ffebee;
+        padding: 15px;
+        border-radius: 5px;
+        margin: 20px 0;
+        border-left: 4px solid #f44336;
+      }
+      .missing-info h4 {
+        margin-top: 0;
+        color: #f44336;
+      }
+      .missing-info ul {
+        margin: 10px 0;
+        padding-left: 20px;
+      }
+      .missing-info li {
+        margin: 5px 0;
+        color: #333;
+      }
+      .form-field {
+        margin-bottom: 15px;
+      }
+      .form-field.filled input,
+      .form-field.filled textarea {
+        border-color: #4caf50;
+        background-color: #f9fff9;
+      }
+      .form-field.empty input,
+      .form-field.empty textarea {
+        border-color: #f44336;
+        background-color: #fff3f3;
+      }
+      .field-group {
+        margin: 20px 0;
+        padding: 15px;
+        background-color: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 5px;
+      }
+      .field-group-title {
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 15px;
+        font-size: 16px;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 8px;
+      }
+      .required::after {
+        content: " *";
+        color: #f44336;
+      }
+      .progress-bar {
+        width: 100%;
+        height: 20px;
+        background-color: #f0f0f0;
+        border-radius: 10px;
+        overflow: hidden;
+        margin: 20px 0;
+      }
+      .progress-fill {
+        height: 100%;
+        background-color: #4caf50;
+        transition: width 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>销服交接AI Agent</h1>
+
+      <!-- 第一块：文件提交入口 -->
+      <div class="section">
+        <h2>1. 提交文件</h2>
+        <p>上传销售提供的客户信息资料，AI将自动提取关键信息。</p>
+
+        <form id="uploadForm">
+          <div class="form-group">
+            <label for="file">选择文件</label>
+            <input
+              type="file"
+              id="file"
+              name="file"
+              accept=".pdf,.docx,.pptx,.txt,.md,.log,.mp3,.wav,.m4a"
+              required
+            />
+          </div>
+          <button type="submit" id="processBtn">处理文件</button>
+          <div class="loading" id="loading">处理中...</div>
+        </form>
+
+        <!-- 语音文件转录区域 -->
+        <div
+          id="speechTranscriptSection"
+          style="display: none; margin-top: 20px"
+        >
+          <h3>语音文件转录</h3>
+          <p>请检查并修正语音识别结果：</p>
+          <textarea class="speech-transcript" id="speechTranscript"></textarea>
+          <br /><br />
+          <button id="confirmTranscriptBtn">确认转录结果</button>
+          <button id="cancelTranscriptBtn" class="secondary">取消</button>
+        </div>
+
+        <div class="info">
+          <h3>支持的文件格式：</h3>
+          <ul>
+            <li>文档：PDF (.pdf), Word (.docx), PPT (.pptx)</li>
+            <li>文本：.txt, .md, .log</li>
+            <li>语音：.mp3, .wav, .m4a</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 第二块：销服交接表处理 -->
+      <div class="section" id="formSection" style="display: none">
+        <h2>2. 销服交接表</h2>
+        <p>请检查提取的信息，补充缺失的内容。所有字段都必须填写。</p>
+
+        <!-- 进度条 -->
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width: 0%">
+            0%
+          </div>
+        </div>
+
+        <div id="missingInfo" class="missing-info" style="display: none">
+          <h4>以下信息尚未填写，请补充：</h4>
+          <ul id="missingInfoList"></ul>
+        </div>
+
+        <form id="infoForm">
+          <!-- 基本信息 -->
+          <div class="field-group">
+            <div class="field-group-title">基本信息</div>
+
+            <div class="form-field" id="field-client_name">
+              <label for="client_name" class="required">客户名称</label>
+              <input
+                type="text"
+                id="client_name"
+                name="client_name"
+                placeholder="请输入客户名称"
+              />
+            </div>
+
+            <div class="form-field" id="field-company">
+              <label for="company" class="required">签约客户名称</label>
+              <input
+                type="text"
+                id="company"
+                name="company"
+                placeholder="请输入签约客户名称"
+              />
+            </div>
+
+            <div class="form-field" id="field-industry">
+              <label for="industry" class="required"
+                >所在行业（云学堂二级行业）</label
+              >
+              <input
+                type="text"
+                id="industry"
+                name="industry"
+                placeholder="请输入所在行业"
+              />
+            </div>
+
+            <div class="form-field" id="field-company_size">
+              <label for="company_size" class="required"
+                >企业人数规模（当年最新的准确企业人数）</label
+              >
+              <input
+                type="text"
+                id="company_size"
+                name="company_size"
+                placeholder="请输入企业人数规模"
+              />
+            </div>
+
+            <div class="form-field" id="field-business_status">
+              <label for="business_status" class="required"
+                >当年客户经营情况：增长/收缩/稳定</label
+              >
+              <input
+                type="text"
+                id="business_status"
+                name="business_status"
+                placeholder="请输入经营情况"
+              />
+            </div>
+
+            <div class="form-field" id="field-departments">
+              <label for="departments" class="required"
+                >客户最大三个业务部门，及岗位名称</label
+              >
+              <textarea
+                id="departments"
+                name="departments"
+                placeholder="请输入业务部门和岗位名称"
+              ></textarea>
+            </div>
+
+            <div class="form-field" id="field-account_count">
+              <label for="account_count" class="required">购买账号数量</label>
+              <input
+                type="text"
+                id="account_count"
+                name="account_count"
+                placeholder="请输入购买账号数量"
+              />
+            </div>
+
+            <div class="form-field" id="field-internal_network">
+              <label for="internal_network" class="required"
+                >是否涉及内网环境</label
+              >
+              <input
+                type="text"
+                id="internal_network"
+                name="internal_network"
+                placeholder="是/否"
+              />
+            </div>
+
+            <div class="form-field" id="field-data_security">
+              <label for="data_security" class="required"
+                >数据安全和隐私：说明数据保护措施和隐私政策</label
+              >
+              <textarea
+                id="data_security"
+                name="data_security"
+                placeholder="请输入数据安全和隐私说明"
+              ></textarea>
+            </div>
+
+            <div class="form-field" id="field-risk_assessment">
+              <label for="risk_assessment" class="required"
+                >风险评估：记录可能影响交付进度的风险因素及缓解措施</label
+              >
+              <textarea
+                id="risk_assessment"
+                name="risk_assessment"
+                placeholder="请输入风险评估"
+              ></textarea>
+            </div>
+
+            <div class="form-field" id="field-other_info">
+              <label for="other_info">其他情况补充</label>
+              <textarea
+                id="other_info"
+                name="other_info"
+                placeholder="请输入其他补充信息（可选）"
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- 联系人信息 -->
+          <div class="field-group">
+            <div class="field-group-title">联系人信息</div>
+
+            <div class="form-field" id="field-contact_university">
+              <label for="contact_university">企业大学/学院</label>
+              <input
+                type="text"
+                id="contact_university"
+                name="contact_university"
+                placeholder="姓名、职位、联系方式"
+              />
+            </div>
+
+            <div class="form-field" id="field-contact_hr">
+              <label for="contact_hr">HR部（含培训部）</label>
+              <input
+                type="text"
+                id="contact_hr"
+                name="contact_hr"
+                placeholder="姓名、职位、联系方式"
+              />
+            </div>
+
+            <div class="form-field" id="field-contact_business">
+              <label for="contact_business">业务部门</label>
+              <input
+                type="text"
+                id="contact_business"
+                name="contact_business"
+                placeholder="姓名、职位、联系方式"
+              />
+            </div>
+
+            <div class="form-field" id="field-contact_training">
+              <label for="contact_training">业务培训部</label>
+              <input
+                type="text"
+                id="contact_training"
+                name="contact_training"
+                placeholder="姓名、职位、联系方式"
+              />
+            </div>
+
+            <div class="form-field" id="field-contact_td_od">
+              <label for="contact_td_od">TD/OD部门</label>
+              <input
+                type="text"
+                id="contact_td_od"
+                name="contact_td_od"
+                placeholder="姓名、职位、联系方式"
+              />
+            </div>
+
+            <div class="form-field" id="field-contact_it">
+              <label for="contact_it">IT部门/信息化部门</label>
+              <input
+                type="text"
+                id="contact_it"
+                name="contact_it"
+                placeholder="姓名、职位、联系方式"
+              />
+            </div>
+
+            <div class="form-field" id="field-contact_admin">
+              <label for="contact_admin" class="required"
+                >admin账号管理者（必填）</label
+              >
+              <input
+                type="text"
+                id="contact_admin"
+                name="contact_admin"
+                placeholder="姓名、职位、联系方式"
+              />
+            </div>
+          </div>
+
+          <!-- 项目信息 -->
+          <div class="field-group">
+            <div class="field-group-title">项目信息</div>
+
+            <div class="form-field" id="field-expected_launch">
+              <label for="expected_launch" class="required">预期上线时间</label>
+              <input
+                type="text"
+                id="expected_launch"
+                name="expected_launch"
+                placeholder="请输入预期上线时间"
+              />
+            </div>
+
+            <div class="form-field" id="field-extra_services">
+              <label for="extra_services"
+                >订单外服务约定（例如赠送试题导入、平台时长、账号等）</label
+              >
+              <textarea
+                id="extra_services"
+                name="extra_services"
+                placeholder="请输入订单外服务约定"
+              ></textarea>
+            </div>
+
+            <div class="form-field" id="field-additional_modules">
+              <label for="additional_modules"
+                >是否购买增购模块（例如智能教练、人才发展等）</label
+              >
+              <input
+                type="text"
+                id="additional_modules"
+                name="additional_modules"
+                placeholder="是/否，具体模块"
+              />
+            </div>
+
+            <div class="form-field" id="field-payment_plan">
+              <label for="payment_plan">回款计划：是否关联客户的回款要求</label>
+              <textarea
+                id="payment_plan"
+                name="payment_plan"
+                placeholder="请输入回款计划"
+              ></textarea>
+            </div>
+
+            <div class="form-field" id="field-trial_platform">
+              <label for="trial_platform"
+                >是否开通试用平台，试用平台是否产生数据</label
+              >
+              <input
+                type="text"
+                id="trial_platform"
+                name="trial_platform"
+                placeholder="是/否，说明情况"
+              />
+            </div>
+
+            <div class="form-field" id="field-api_integration">
+              <label for="api_integration"
+                >接口对接方式:
+                （企微/钉钉/飞书/第三方系统接口服务）详细说明各种接口对接方式的要求</label
+              >
+              <textarea
+                id="api_integration"
+                name="api_integration"
+                placeholder="请输入接口对接方式"
+              ></textarea>
+            </div>
+
+            <div class="form-field" id="field-standard_process">
+              <label for="standard_process"
+                >云学堂标准项目管理过程及产出物是否适用</label
+              >
+              <input
+                type="text"
+                id="standard_process"
+                name="standard_process"
+                placeholder="是/否，说明情况"
+              />
+            </div>
+          </div>
+
+          <!-- 交接资料 -->
+          <div class="field-group">
+            <div class="field-group-title">交接资料</div>
+
+            <div class="form-field" id="field-procurement_background">
+              <label for="procurement_background"
+                >项目采购背景：记录项目的采购背景和需求</label
+              >
+              <textarea
+                id="procurement_background"
+                name="procurement_background"
+                placeholder="请输入项目采购背景"
+              ></textarea>
+            </div>
+
+            <div class="form-field" id="field-requirement_clarification">
+              <label for="requirement_clarification"
+                >项目需求澄清：明确平台定位、关键岗位和重点项目</label
+              >
+              <textarea
+                id="requirement_clarification"
+                name="requirement_clarification"
+                placeholder="请输入项目需求澄清"
+              ></textarea>
+            </div>
+
+            <div class="form-field" id="field-pre_sales_docs">
+              <label for="pre_sales_docs"
+                >售前方案及售前调研成果：交接售前方案文档和调研成果</label
+              >
+              <textarea
+                id="pre_sales_docs"
+                name="pre_sales_docs"
+                placeholder="请输入售前方案及调研成果"
+              ></textarea>
+            </div>
+
+            <div class="form-field" id="field-bid_docs">
+              <label for="bid_docs"
+                >招投标三件套文件（招标文件，投标文件、投标方案）</label
+              >
+              <textarea
+                id="bid_docs"
+                name="bid_docs"
+                placeholder="请输入招投标文件情况"
+              ></textarea>
+            </div>
+
+            <div class="form-field" id="field-communication_record">
+              <label for="communication_record" class="required"
+                >沟通记录: 记录交接前期和客户会议的详细沟通内容和共识</label
+              >
+              <textarea
+                id="communication_record"
+                name="communication_record"
+                placeholder="请输入沟通记录"
+              ></textarea>
+            </div>
+
+            <div class="form-field" id="field-contact_details">
+              <label for="contact_details" class="required"
+                >对接人姓名、微信名、职位及沟通风格</label
+              >
+              <textarea
+                id="contact_details"
+                name="contact_details"
+                placeholder="请输入对接人详细信息"
+              ></textarea>
+            </div>
+
+            <div class="form-field" id="field-service_expectations">
+              <label for="service_expectations">对客户成功经理的服务预期</label>
+              <textarea
+                id="service_expectations"
+                name="service_expectations"
+                placeholder="请输入服务预期"
+              ></textarea>
+            </div>
+
+            <div class="form-field" id="field-tech_details">
+              <label for="tech_details"
+                >技术对接细节: 列出技术对接的具体要求和标准</label
+              >
+              <textarea
+                id="tech_details"
+                name="tech_details"
+                placeholder="请输入技术对接细节"
+              ></textarea>
+            </div>
+
+            <div class="form-field" id="field-sow_document">
+              <label for="sow_document">SOW说明书（大项目必填）</label>
+              <textarea
+                id="sow_document"
+                name="sow_document"
+                placeholder="请输入SOW说明书内容"
+              ></textarea>
+            </div>
+
+            <div class="form-field" id="field-onsite_delivery">
+              <label for="onsite_delivery">驻场交付的需求</label>
+              <input
+                type="text"
+                id="onsite_delivery"
+                name="onsite_delivery"
+                placeholder="是/否，说明需求"
+              />
+            </div>
+
+            <div class="form-field" id="field-annual_plan">
+              <label for="annual_plan">年度培训规划，重点项目</label>
+              <textarea
+                id="annual_plan"
+                name="annual_plan"
+                placeholder="请输入年度培训规划"
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- 协同目标 -->
+          <div class="field-group">
+            <div class="field-group-title">协同目标</div>
+
+            <div class="form-field" id="field-collaboration_goal">
+              <label for="collaboration_goal">协同目标</label>
+              <textarea
+                id="collaboration_goal"
+                name="collaboration_goal"
+                placeholder="请输入协同目标"
+              ></textarea>
+            </div>
+          </div>
+
+          <button type="submit" id="generateBtn">生成销服交接表</button>
+        </form>
+
+        <div id="resultSection" style="display: none; margin-top: 30px">
+          <h3>处理结果</h3>
+          <a href="#" class="download-link" id="downloadLink">下载销服交接表</a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // 全局变量
+      let extractedInfo = {};
+      let isSpeechFile = false;
+
+      // 所有字段列表（用于验证和进度计算）
+      const allFields = [
+        "client_name",
+        "company",
+        "industry",
+        "company_size",
+        "business_status",
+        "departments",
+        "account_count",
+        "internal_network",
+        "data_security",
+        "risk_assessment",
+        "other_info",
+        "contact_university",
+        "contact_hr",
+        "contact_business",
+        "contact_training",
+        "contact_td_od",
+        "contact_it",
+        "contact_admin",
+        "expected_launch",
+        "extra_services",
+        "additional_modules",
+        "payment_plan",
+        "trial_platform",
+        "api_integration",
+        "standard_process",
+        "procurement_background",
+        "requirement_clarification",
+        "pre_sales_docs",
+        "bid_docs",
+        "communication_record",
+        "contact_details",
+        "service_expectations",
+        "tech_details",
+        "sow_document",
+        "onsite_delivery",
+        "annual_plan",
+        "collaboration_goal",
+      ];
+
+      // 字段显示名称映射
+      const fieldDisplayNames = {
+        client_name: "客户名称",
+        company: "签约客户名称",
+        industry: "所在行业（云学堂二级行业）",
+        company_size: "企业人数规模（当年最新的准确企业人数）",
+        business_status: "当年客户经营情况：增长/收缩/稳定",
+        departments: "客户最大三个业务部门，及岗位名称",
+        account_count: "购买账号数量",
+        internal_network: "是否涉及内网环境",
+        data_security: "数据安全和隐私：说明数据保护措施和隐私政策",
+        risk_assessment: "风险评估：记录可能影响交付进度的风险因素及缓解措施",
+        other_info: "其他情况补充",
+        contact_university: "企业大学/学院",
+        contact_hr: "HR部（含培训部）",
+        contact_business: "业务部门",
+        contact_training: "业务培训部",
+        contact_td_od: "TD/OD部门",
+        contact_it: "IT部门/信息化部门",
+        contact_admin: "admin账号管理者（必填）",
+        expected_launch: "预期上线时间",
+        extra_services: "订单外服务约定（例如赠送试题导入、平台时长、账号等）",
+        additional_modules: "是否购买增购模块（例如智能教练、人才发展等）",
+        payment_plan: "回款计划：是否关联客户的回款要求",
+        trial_platform: "是否开通试用平台，试用平台是否产生数据",
+        api_integration:
+          "接口对接方式: （企微/钉钉/飞书/第三方系统接口服务）详细说明各种接口对接方式的要求",
+        standard_process: "云学堂标准项目管理过程及产出物是否适用",
+        procurement_background: "项目采购背景：记录项目的采购背景和需求",
+        requirement_clarification:
+          "项目需求澄清：明确平台定位、关键岗位和重点项目",
+        pre_sales_docs: "售前方案及售前调研成果：交接售前方案文档和调研成果",
+        bid_docs: "招投标三件套文件（招标文件，投标文件、投标方案）",
+        communication_record:
+          "沟通记录: 记录交接前期和客户会议的详细沟通内容和共识",
+        contact_details: "对接人姓名、微信名、职位及沟通风格",
+        service_expectations: "对客户成功经理的服务预期",
+        tech_details: "技术对接细节: 列出技术对接的具体要求和标准",
+        sow_document: "SOW说明书（大项目必填）",
+        onsite_delivery: "驻场交付的需求",
+        annual_plan: "年度培训规划，重点项目",
+        collaboration_goal: "协同目标",
+      };
+
+      // 更新进度条
+      function updateProgress() {
+        let filledCount = 0;
+        allFields.forEach((field) => {
+          const input = document.getElementById(field);
+          if (input && input.value && input.value.trim() !== "") {
+            filledCount++;
+          }
+        });
+
+        const percentage = Math.round((filledCount / allFields.length) * 100);
+        const progressFill = document.getElementById("progressFill");
+        progressFill.style.width = percentage + "%";
+        progressFill.textContent = percentage + "%";
+      }
+
+      // 文件上传表单提交
+      document
+        .getElementById("uploadForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+
+          const fileInput = document.getElementById("file");
+          const file = fileInput.files[0];
+
+          if (!file) {
+            alert("请选择文件");
+            return;
+          }
+
+          // 显示加载状态
+          document.getElementById("loading").style.display = "inline-block";
+          document.getElementById("processBtn").disabled = true;
+
+          // 发送文件到后端处理
+          const formData = new FormData();
+          formData.append("file", file);
+
+          fetch("http://localhost:8888/upload", {
+            method: "POST",
+            body: formData,
+          })
+            .then((response) => response.json())
+            .then((data) => {
+              // 隐藏加载状态
+              document.getElementById("loading").style.display = "none";
+              document.getElementById("processBtn").disabled = false;
+
+              if (data.error) {
+                alert("处理文件时出错: " + data.error);
+                return;
+              }
+
+              if (data.is_speech) {
+                // 显示语音转录界面
+                document.getElementById(
+                  "speechTranscriptSection",
+                ).style.display = "block";
+                document.getElementById("speechTranscript").value =
+                  data.transcript;
+              } else {
+                // 直接提取信息
+                extractedInfo = data.info;
+                showFormSection();
+              }
+            })
+            .catch((error) => {
+              // 隐藏加载状态
+              document.getElementById("loading").style.display = "none";
+              document.getElementById("processBtn").disabled = false;
+              alert("处理文件时出错: " + error);
+            });
+        });
+
+      // 确认转录结果
+      document
+        .getElementById("confirmTranscriptBtn")
+        .addEventListener("click", function () {
+          const transcript = document.getElementById("speechTranscript").value;
+
+          // 显示加载状态
+          document.getElementById("loading").style.display = "inline-block";
+
+          // 发送转录结果到后端处理
+          fetch("http://localhost:8080/process_transcript", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/x-www-form-urlencoded",
+            },
+            body: "transcript=" + encodeURIComponent(transcript),
+          })
+            .then((response) => response.json())
+            .then((data) => {
+              // 隐藏加载状态
+              document.getElementById("loading").style.display = "none";
+
+              if (data.error) {
+                alert("处理转录结果时出错: " + data.error);
+                return;
+              }
+
+              // 提取信息
+              extractedInfo = data.info;
+              // 隐藏转录界面
+              document.getElementById("speechTranscriptSection").style.display =
+                "none";
+              // 显示表单区域
+              showFormSection();
+            })
+            .catch((error) => {
+              // 隐藏加载状态
+              document.getElementById("loading").style.display = "none";
+              alert("处理转录结果时出错: " + error);
+            });
+        });
+
+      // 取消转录
+      document
+        .getElementById("cancelTranscriptBtn")
+        .addEventListener("click", function () {
+          document.getElementById("speechTranscriptSection").style.display =
+            "none";
+        });
+
+      // 显示表单区域
+      function showFormSection() {
+        // 显示表单区域
+        document.getElementById("formSection").style.display = "block";
+
+        // 填充表单
+        const missingFields = [];
+
+        allFields.forEach((field) => {
+          const input = document.getElementById(field);
+          const formField = document.getElementById("field-" + field);
+
+          if (input) {
+            if (extractedInfo[field]) {
+              input.value = extractedInfo[field];
+              // 添加提取成功的样式
+              if (formField) {
+                formField.classList.remove("empty");
+                formField.classList.add("filled");
+              }
+            } else {
+              missingFields.push(field);
+              // 添加缺失信息的样式
+              if (formField) {
+                formField.classList.remove("filled");
+                formField.classList.add("empty");
+              }
+            }
+
+            // 添加输入监听，实时更新进度
+            input.addEventListener("input", function () {
+              updateProgress();
+              const ff = document.getElementById("field-" + field);
+              if (this.value && this.value.trim() !== "") {
+                ff.classList.remove("empty");
+                ff.classList.add("filled");
+              } else {
+                ff.classList.remove("filled");
+                ff.classList.add("empty");
+              }
+            });
+          }
+        });
+
+        // 更新进度条
+        updateProgress();
+
+        // 显示缺失信息
+        if (missingFields.length > 0) {
+          document.getElementById("missingInfo").style.display = "block";
+          const missingList = document.getElementById("missingInfoList");
+          missingList.innerHTML = "";
+
+          missingFields.forEach((field) => {
+            const li = document.createElement("li");
+            li.textContent = fieldDisplayNames[field] || field;
+            missingList.appendChild(li);
+          });
+        } else {
+          document.getElementById("missingInfo").style.display = "none";
+        }
+
+        // 滚动到表单区域
+        document
+          .getElementById("formSection")
+          .scrollIntoView({ behavior: "smooth" });
+      }
+
+      // 生成销服交接表
+      document
+        .getElementById("infoForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+
+          // 收集表单数据
+          const formData = new FormData(this);
+          const finalInfo = {};
+          const emptyFields = [];
+
+          formData.forEach((value, key) => {
+            finalInfo[key] = value;
+            if (!value || value.trim() === "") {
+              emptyFields.push(key);
+            }
+          });
+
+          // 检查是否所有字段都已填写（但不阻止生成）
+          if (emptyFields.length > 0) {
+            const emptyFieldNames = emptyFields
+              .map((field) => fieldDisplayNames[field] || field)
+              .join("、");
+            // 提示用户但不阻止生成
+            if (
+              !confirm(
+                `还有以下字段未填写，是否继续生成表格？\n${emptyFieldNames}`,
+              )
+            ) {
+              // 高亮显示未填写的字段
+              emptyFields.forEach((field) => {
+                const formField = document.getElementById("field-" + field);
+                if (formField) {
+                  formField.classList.remove("filled");
+                  formField.classList.add("empty");
+                }
+              });
+
+              // 滚动到第一个未填写的字段
+              const firstEmptyField = document.getElementById(
+                "field-" + emptyFields[0],
+              );
+              if (firstEmptyField) {
+                firstEmptyField.scrollIntoView({
+                  behavior: "smooth",
+                  block: "center",
+                });
+              }
+
+              return;
+            }
+          }
+
+          // 显示加载状态
+          document.getElementById("generateBtn").disabled = true;
+          document.getElementById("generateBtn").textContent = "生成中...";
+
+          // 发送数据到后端生成表格
+          fetch("http://localhost:8888/generate", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ info: finalInfo }),
+          })
+            .then((response) => response.json())
+            .then((data) => {
+              // 隐藏加载状态
+              document.getElementById("generateBtn").disabled = false;
+              document.getElementById("generateBtn").textContent =
+                "生成销服交接表";
+
+              if (data.error) {
+                alert("生成销服交接表时出错: " + data.error);
+                return;
+              }
+
+              // 显示结果区域
+              document.getElementById("resultSection").style.display = "block";
+              // 使用完整的URL
+              document.getElementById("downloadLink").href =
+                "http://localhost:8888" + data.download_url;
+
+              // 滚动到结果区域
+              document
+                .getElementById("resultSection")
+                .scrollIntoView({ behavior: "smooth" });
+            })
+            .catch((error) => {
+              // 隐藏加载状态
+              document.getElementById("generateBtn").disabled = false;
+              document.getElementById("generateBtn").textContent =
+                "生成销服交接表";
+              alert("生成销服交接表时出错: " + error);
+            });
+        });
+    </script>
+  </body>
+</html>

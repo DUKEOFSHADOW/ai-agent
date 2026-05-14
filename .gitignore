@@ -1,0 +1,34 @@
+# 忽略Python编译文件
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# 忽略虚拟环境
+venv/
+.env/
+.env.local
+
+# 忽略上传的文件
+uploads/
+
+# 忽略生成的Excel文件
+*.xlsx
+
+# 忽略测试文件
+test_*.py
+
+# 忽略临时文件
+*.tmp
+*.log
+
+# 忽略IDE配置
+.vscode/
+.idea/
+
+# 忽略操作系统文件
+.DS_Store
+Thumbs.db
+
+# 忽略Docker相关
+docker-compose.override.yml
