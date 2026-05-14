@@ -93,6 +93,47 @@ http://localhost:8888
 - 文本文件 (.txt, .md, .log)
 - 语音文件 (.mp3, .wav, .m4a)
 
+## 部署方式
+
+### 方式一：直接运行
+
+```bash
+# 克隆仓库
+git clone https://github.com/DUKEOFSHADOW/ai-agent.git
+cd ai-agent
+
+# 安装依赖
+pip install -r requirements.txt
+
+# 启动服务器
+python app.py
+
+# 访问地址
+http://localhost:8888
+```
+
+### 方式二：使用Docker
+
+```bash
+# 克隆仓库
+git clone https://github.com/DUKEOFSHADOW/ai-agent.git
+cd ai-agent
+
+# 构建并运行Docker容器
+docker-compose up -d
+
+# 访问地址
+http://localhost:8888
+```
+
+### 方式三：部署到云服务器
+
+1. 在云服务器上安装Docker和Docker Compose
+2. 克隆仓库
+3. 使用Docker Compose启动应用
+4. 配置反向代理（如Nginx）
+5. 配置域名和HTTPS
+
 ## 许可证
 
 MIT License
